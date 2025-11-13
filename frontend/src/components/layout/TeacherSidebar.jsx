@@ -1,0 +1,159 @@
+import React, { useState } from "react";
+import { NavLink } from "react-router-dom";
+import {
+  FileText,
+  LayoutGrid,
+  LogOut,
+  UserCircle,
+  Menu,
+  X,
+} from "lucide-react";
+import { logo } from "../../assets/backgraund-login/index";
+import { useAuth } from "../../context/useAuth"; // <-- Se usa el hook de autenticación
+
+
+const NavItem = ({ to, icon, children, isCollapsed }) => {
+  const baseClasses =
+    "flex items-center w-full py-3 px-4 text-base font-medium text-white transition-all duration-300 hover:bg-blue-800/70 rounded-lg mx-2";
+
+  const linkClasses = ({ isActive }) =>
+    `${baseClasses} ${isActive ? "bg-blue-800 shadow-lg" : ""}`;
+
+  return (
+    <NavLink to={to} className={linkClasses}>
+      <div className="flex items-center justify-center w-8 h-8">
+        {icon}
+      </div>
+      <span
+        className={`ml-3 transition-all duration-300 ${
+          isCollapsed ? "opacity-0 w-0 overflow-hidden" : "opacity-100"
+        }`}
+      >
+        {children}
+      </span>
+    </NavLink>
+  );
+};
+
+const TeacherSidebar = () => {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  
+  // --- CAMBIO 1: Se obtiene el usuario y la función de logout del contexto ---
+  const { user, logout } = useAuth();
+
+  const toggleSidebar = () => {
+    setIsCollapsed(!isCollapsed);
+  };
+  
+  return (
+    <aside
+      className={`sticky top-0 flex flex-col h-screen bg-gradient-to-b from-blue-950 to-blue-900 text-white shadow-2xl transition-all duration-300 ease-in-out flex-shrink-0 ${
+        isCollapsed ? "w-20" : "w-72"
+      }`}
+    >
+      {/* Toggle Button */}
+      <div className="flex justify-end p-4">
+        <button
+          onClick={toggleSidebar}
+          className="p-2 rounded-lg hover:bg-blue-800/50 transition-colors duration-200"
+        >
+          {isCollapsed ? (
+            <Menu className="w-6 h-6" />
+          ) : (
+            <X className="w-6 h-6" />
+          )}
+        </button>
+      </div>
+
+      <div className="flex flex-col flex-1 overflow-hidden">
+        {/* Logo Section */}
+        <div
+          className={`flex flex-col items-center justify-center border-b border-blue-800/50 pb-6 mb-4 transition-all duration-300 ${
+            isCollapsed ? "px-2" : "px-6"
+          }`}
+        >
+          <div className="relative">
+            <img
+              src={logo}
+              alt="Logo Universitaria de Colombia"
+              className={`transition-all duration-300 ${
+                isCollapsed ? "h-10 w-10" : "h-16 w-auto"
+              }`}
+            />
+          </div>
+          {!isCollapsed && (
+            <p className="text-blue-200 text-sm mt-3 text-center font-light animate-fade-in">
+              Pasión por Triunfar
+            </p>
+          )}
+        </div>
+
+        {/* User Profile */}
+        <div
+          className={`mb-6 transition-all duration-300 ${
+            isCollapsed ? "px-2" : "px-4"
+          }`}
+        >
+          <NavLink
+            to="/teacher/perfil"
+            className={({ isActive }) =>
+              `flex items-center p-3 rounded-xl transition-all duration-300 hover:bg-blue-800/50 ${
+                isActive ? "bg-blue-800 shadow-lg" : ""
+              } ${isCollapsed ? "justify-center" : ""}`
+            }
+          >
+            <div className="relative">
+              <UserCircle className="w-10 h-10 text-blue-200" />
+              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-blue-950"></div>
+            </div>
+            {!isCollapsed && (
+              <div className="ml-4 overflow-hidden">
+                <p className="font-semibold text-sm leading-tight truncate">
+                  {user ? user.name : "Usuario"}
+                </p>
+                <p className="text-xs text-blue-300 truncate">
+                  Profesor
+                </p>
+              </div>
+            )}
+          </NavLink>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="flex-1 space-y-2 px-2">
+          <NavItem
+            to="/teacher/simulacros"
+            icon={<FileText className="w-5 h-5" />}
+            isCollapsed={isCollapsed}
+          >
+            Simulacros
+          </NavItem>
+          <NavItem
+            to="/teacher/categories"
+            icon={<LayoutGrid className="w-5 h-5" />}
+            isCollapsed={isCollapsed}
+          >
+            Categorías
+          </NavItem>
+        </nav>
+      </div>
+
+      {/* Logout Button */}
+      <div className="p-4 border-t border-blue-800/50 transition-all duration-300">
+        <button
+          onClick={logout}
+          className={`flex items-center w-full bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl hover:from-red-700 hover:to-red-800 transition-all duration-300 transform hover:scale-105 shadow-lg ${
+            isCollapsed ? "p-3 justify-center" : "p-4"
+          }`}
+        >
+          <LogOut className="w-5 h-5" />
+          {!isCollapsed && (
+            <span className="ml-3 font-medium">Cerrar Sesión</span>
+          )}
+        </button>
+      </div>
+    </aside>
+  );
+};
+
+export default TeacherSidebar;
